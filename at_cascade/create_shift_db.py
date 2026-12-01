@@ -479,7 +479,7 @@ def add_shift_grid_row(
                     if mean < shift_prior_row['lower']  :
                         mean = shift_prior_row['lower']
                 if shift_prior_row['upper'] != None :
-                    if shift_prior_row['lower'] < mean :
+                    if shift_prior_row['upper'] < mean :
                         mean = shift_prior_row['upper']
                 shift_prior_row['mean'] = mean
             shift_dage_prior_id  = len( shift_table['prior'] )
@@ -504,7 +504,7 @@ def add_shift_grid_row(
                     if mean < shift_prior_row['lower']  :
                         mean = shift_prior_row['lower']
                 if shift_prior_row['upper'] != None :
-                    if shift_prior_row['lower'] < mean :
+                    if shift_prior_row['upper'] < mean :
                         mean = shift_prior_row['upper']
                 shift_prior_row['mean'] = mean
             shift_table['prior'].append( shift_prior_row )
