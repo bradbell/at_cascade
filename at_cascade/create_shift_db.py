@@ -7,6 +7,7 @@ r'''
 {xrst_spell
   dage
   dtime
+  eta
   var
   std
   delim
@@ -206,6 +207,11 @@ dage and dtime Priors
 The mean of the dage and dtime priors
 are replaced using the corresponding difference in the
 predict tables in the *fit_database*.
+If the density for a dage or dtime prior is log scaled,
+dismod_at uses the mean for the difference of log( value + eta ) ,
+where eta is the offset in the prior.
+In this case the mean is replaced by the corresponding difference of
+log( value + eta ) in the predict tables.
 
 Log Table
 =========
@@ -336,6 +342,19 @@ def get_time_id_next_list(smooth_table, smooth_grid_table, time_table ) :
         time_id_next_list.append( time_id_dict )
     return time_id_next_list
 # ----------------------------------------------------------------------------
+# For a log-scaled difference prior, dismod_at reads the mean as the difference
+# of log(value + eta), so the shifted mean must be computed in that space.
+def log_scaled_difference(fit_table, prior_row, pair, value_difference) :
+    density_id   = prior_row['density_id']
+    density_name = fit_table['density'][density_id]['density_name']
+    if 'log' not in density_name :
+        return value_difference
+    eta = prior_row['eta']
+    this_value, next_value = pair
+    this_value = max( - eta / 5.0 , this_value )
+    next_value = max( - eta / 5.0 , next_value )
+    return math.log(next_value + eta) - math.log(this_value + eta)
+# ----------------------------------------------------------------------------
 # The smoothing for the new shift_table['smooth_grid'] row is the most
 # recent smoothing added to shift_table['smooth']; i.e., its smoothing_id
 # is len( shift_table['smooth'] ) - 1.
@@ -417,12 +436,14 @@ def add_shift_grid_row(
                         integrand_id, shift_node_id, split_id, next_age_id, time_id
                     )
                     dage_fit_var = fit_fit_var[key] - fit_var
+                    dage_pair    = (fit_var, fit_fit_var[key])
                 if time_id_next[time_id] != None :
                     next_time_id = time_id_next[time_id]
                     key = (
                         integrand_id, shift_node_id, split_id, age_id, next_time_id
                     )
                     dtime_fit_var = fit_fit_var[key] - fit_var
+                    dtime_pair    = (fit_var, fit_fit_var[key])
                 #
                 # shift_prior_row['mean']
                 mean                     = fit_var
@@ -474,7 +495,9 @@ def add_shift_grid_row(
             fit_prior_row      = fit_table['prior'][fit_prior_id]
             shift_prior_row    = copy.copy( fit_prior_row )
             if dage_fit_var is not None :
-                mean = dage_fit_var
+                mean = log_scaled_difference(
+                    fit_table, shift_prior_row, dage_pair, dage_fit_var
+                )
                 if shift_prior_row['lower'] != None :
                     if mean < shift_prior_row['lower']  :
                         mean = shift_prior_row['lower']
@@ -499,7 +522,9 @@ def add_shift_grid_row(
             shift_prior_row       = copy.copy( fit_prior_row )
             shift_dtime_prior_id  = len( shift_table['prior'] )
             if dtime_fit_var is not None :
-                mean = dtime_fit_var
+                mean = log_scaled_difference(
+                    fit_table, shift_prior_row, dtime_pair, dtime_fit_var
+                )
                 if shift_prior_row['lower'] != None :
                     if mean < shift_prior_row['lower']  :
                         mean = shift_prior_row['lower']
