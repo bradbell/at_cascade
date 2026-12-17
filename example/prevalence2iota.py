@@ -22,7 +22,7 @@ The :ref:`glossary@root_node` is n0,
 the :ref:`glossary@fit_goal_set` is {n1, n5, n6},
 and the leaf nodes are {n3, n4, n5, n6}::
 
-                     n0
+                   n0
              /-----/\-----\
           n1              n2
          /  \            /  \

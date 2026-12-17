@@ -18,7 +18,7 @@ Nodes
 The following is a diagram of the node tree for this example
 (the :ref:`glossary@root_node` is n0)::
 
-                     n0
+                   n0
              /-----/\-----\
           n1              n2
          /  \            /  \

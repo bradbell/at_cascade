@@ -30,7 +30,7 @@ The :ref:`glossary@root_node` is n0,
 the :ref:`glossary@fit_goal_set` and the leaf node set
 are both {n2, n3} for this example::
 
-                     n0
+                   n0
              /-----/\-----\
           n1              n2
 

@@ -21,7 +21,7 @@ the :ref:`glossary@fit_goal_set`
 and :ref:`fit_goal_table-name` are {n3, n4, n2},
 and the leaf nodes are {n3, n4, n5, n6}::
 
-                     n0
+                   n0
              /-----/\-----\
           n1             (n2)
          /  \            /  \
