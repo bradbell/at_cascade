@@ -7,7 +7,6 @@ r'''
 {xrst_spell
   dage
   dtime
-  eta
   var
   std
   delim
