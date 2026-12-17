@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: University of Washington <https://www.washington.edu>
 # SPDX-FileContributor: 2026 Joseph Wagner
 # ----------------------------------------------------------------------------
+# https://github.com/bradbell/at_cascade/pull/38
 # Test case where the dage and dtime priors are log-scaled.
 # dismod_at reads the mean of a log-scaled difference prior as the difference
 # of log(value + eta), so the mean of a shifted log-scaled difference prior
@@ -40,7 +41,7 @@ iota_mean = {
 }
 #
 # diff_std, diff_eta
-# standard deviation and offset in the log scaling for the dage and dtime priors.
+# The log scaled standard deviation and offset for the dage and dtime priors.
 diff_std = 0.5
 diff_eta = 1e-6
 # ----------------------------------------------------------------------------
@@ -84,6 +85,7 @@ def root_node_db(file_name) :
         'time_id':    range( len(time_grid) ),
         'fun':        fun,
     })
+    #
     # node_table
     node_table = [
         { 'name':'n0',        'parent':''   },
@@ -182,7 +184,7 @@ def main() :
     option_all        = {
         'result_dir'                : result_dir,
         'root_node_name'            : 'n0',
-        'root_database'        : root_database,
+        'root_database'             : root_database,
     }
     at_cascade.create_all_node_db(
         all_node_database       = all_node_database,
@@ -222,7 +224,7 @@ def main() :
         # dage_prior
         if age_id + 1 < len(age_grid) :
             prior_row = prior_table[ grid_row['dage_prior_id'] ]
-            check     = math.log( iota_mean[ (age_id + 1, time_id) ] + diff_eta )
+            check     = math.log( iota_mean[ (age_id+1, time_id) ] + diff_eta )
             check    -= math.log( value + diff_eta )
             assert abs( 1.0 - prior_row['mean'] / check ) < 1e-6
             n_dage += 1
@@ -230,7 +232,7 @@ def main() :
         # dtime_prior
         if time_id + 1 < len(time_grid) :
             prior_row = prior_table[ grid_row['dtime_prior_id'] ]
-            check     = math.log( iota_mean[ (age_id, time_id + 1) ] + diff_eta )
+            check     = math.log( iota_mean[ (age_id, time_id+1) ] + diff_eta )
             check    -= math.log( value + diff_eta )
             assert abs( 1.0 - prior_row['mean'] / check ) < 1e-6
             n_dtime += 1
