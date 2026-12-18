@@ -343,13 +343,14 @@ def get_time_id_next_list(smooth_table, smooth_grid_table, time_table ) :
 # ----------------------------------------------------------------------------
 # For a log-scaled difference prior, dismod_at reads the mean as the difference
 # of log(value + eta), so the shifted mean must be computed in that space.
-def shifted_difference_mean(fit_table, prior_row, pair) :
-    this_value, next_value = pair
-    density_id   = prior_row['density_id']
+def shifted_difference_mean(
+    fit_table, difference_prior_row, this_value, next_value
+) :
+    density_id   = difference_prior_row['density_id']
     density_name = fit_table['density'][density_id]['density_name']
     if 'log' not in density_name :
         return next_value - this_value
-    eta = prior_row['eta']
+    eta = difference_prior_row['eta']
     this_value = max( - eta / 5.0 , this_value )
     next_value = max( - eta / 5.0 , next_value )
     return math.log(next_value + eta) - math.log(this_value + eta)
@@ -387,12 +388,11 @@ def add_shift_grid_row(
     # fit_prior_id
     fit_prior_id    = fit_grid_row['value_prior_id']
     #
-    # shift_const_value
-    # shift_value_prior_id
+    # shift_const_value, shift_value_prior_id, age_value_pair, time_value_pair
     shift_const_value     = fit_grid_row['const_value']
     shift_value_prior_id  = None
-    dage_fit_var          = None
-    dtime_fit_var         = None
+    age_value_pair        = None
+    time_value_pair       = None
     if shift_const_value is None :
         #
         # fit_prior_row
@@ -427,22 +427,20 @@ def add_shift_grid_row(
             shift_prior_row = copy.copy( fit_prior_row )
             if not copy_row :
                 #
-                # fit_var, dage_fit_var, dtime_fit_var
+                # fit_var, age_value_pair, time_value_pair
                 fit_var = fit_fit_var[key]
                 if age_id_next[age_id] != None :
                     next_age_id = age_id_next[age_id]
                     key = (integrand_id,
                         shift_node_id, split_id, next_age_id, time_id
                     )
-                    dage_fit_var = fit_fit_var[key] - fit_var
-                    dage_pair    = (fit_var, fit_fit_var[key])
+                    age_value_pair = (fit_var, fit_fit_var[key])
                 if time_id_next[time_id] != None :
                     next_time_id = time_id_next[time_id]
                     key = (integrand_id,
                         shift_node_id, split_id, age_id, next_time_id
                     )
-                    dtime_fit_var = fit_fit_var[key] - fit_var
-                    dtime_pair    = (fit_var, fit_fit_var[key])
+                    time_value_pair = (fit_var, fit_fit_var[key])
                 #
                 # shift_prior_row['mean']
                 mean                     = fit_var
@@ -495,9 +493,10 @@ def add_shift_grid_row(
         else :
             fit_prior_row      = fit_table['prior'][fit_prior_id]
             shift_prior_row    = copy.copy( fit_prior_row )
-            if dage_fit_var is not None :
+            if age_value_pair is not None :
+                this_value, next_value = age_value_pair
                 mean = shifted_difference_mean(
-                    fit_table, shift_prior_row, dage_pair
+                    fit_table, shift_prior_row, this_value, next_value
                 )
                 if shift_prior_row['lower'] != None :
                     if mean < shift_prior_row['lower']  :
@@ -522,9 +521,10 @@ def add_shift_grid_row(
             fit_prior_row       = fit_table['prior'][fit_prior_id]
             shift_prior_row       = copy.copy( fit_prior_row )
             shift_dtime_prior_id  = len( shift_table['prior'] )
-            if dtime_fit_var is not None :
+            if time_value_pair is not None :
+                this_value, next_value = time_value_pair
                 mean = shifted_difference_mean(
-                    fit_table, shift_prior_row, dtime_pair
+                    fit_table, shift_prior_row, this_value, next_value
                 )
                 if shift_prior_row['lower'] != None :
                     if mean < shift_prior_row['lower']  :
