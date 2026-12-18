@@ -9,11 +9,21 @@
     py
     rst
     dev
+    dage
+    dtime
 }
 
 Release Notes for 2026
 ######################
 
+Pull Request 38
+***************
+The mean of the dage and dtime priors, for a child fit,
+were always set to the difference of the parent fit values.
+If a log density was used for the difference,
+this mean should be the difference of the log transformed values; see
+`pull request 38 <https://github.com/bradbell/at_cascade/pull/38>`_ .
+This has been fixed.
 
 mm-dd
 *****
