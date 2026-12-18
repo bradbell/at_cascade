@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: University of Washington <https://www.washington.edu>
-# SPDX-FileContributor: 2021-25 Bradley M. Bell
+# SPDX-FileContributor: 2021-26 Bradley M. Bell
 # ----------------------------------------------------------------------------
 r'''
 {xrst_begin create_shift_db}
@@ -431,15 +431,15 @@ def add_shift_grid_row(
                 fit_var = fit_fit_var[key]
                 if age_id_next[age_id] != None :
                     next_age_id = age_id_next[age_id]
-                    key = (
-                        integrand_id, shift_node_id, split_id, next_age_id, time_id
+                    key = (integrand_id,
+                        shift_node_id, split_id, next_age_id, time_id
                     )
                     dage_fit_var = fit_fit_var[key] - fit_var
                     dage_pair    = (fit_var, fit_fit_var[key])
                 if time_id_next[time_id] != None :
                     next_time_id = time_id_next[time_id]
-                    key = (
-                        integrand_id, shift_node_id, split_id, age_id, next_time_id
+                    key = (integrand_id,
+                        shift_node_id, split_id, age_id, next_time_id
                     )
                     dtime_fit_var = fit_fit_var[key] - fit_var
                     dtime_pair    = (fit_var, fit_fit_var[key])
@@ -459,8 +459,8 @@ def add_shift_grid_row(
                         std  = numpy.std(fit_sample[key], mean=mean)
                     else:
                         # There is a log transformation of this variable before
-                        # passing it to cppad_mixed. Hence its value are gaussian
-                        # in log space.
+                        # passing it to cppad_mixed. Hence its value are
+                        # gaussian in log space.
                         #
                         # log_sample
                         log_sample = list()
@@ -470,13 +470,15 @@ def add_shift_grid_row(
                         #
                         # log_std
                         log_mean = math.log(mean + eta)
-                        log_std  = numpy.std(log_sample, mean = log_mean, ddof = 0)
+                        log_std  = numpy.std(
+                            log_sample, mean = log_mean, ddof = 0
+                        )
                         #
                         # inverse log transformation
                         std      = (math.exp(log_std) - 1) * (mean + eta)
                     #
                     # shift_prior_row['std']
-                    shift_prior_row['std']         = shift_prior_std_factor * std
+                    shift_prior_row['std'] = shift_prior_std_factor * std
             #
             # shift_table['prior']
             shift_table['prior'].append( shift_prior_row )

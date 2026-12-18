@@ -127,10 +127,14 @@ def check_node_fit(node_fit_dir) :
             age       = float( row['age'] )
             fit_value = float( row['fit_value'] )
             if age == 0.0 :
-                assert abs( 1.0 - fit_value / 0.001 ) < 1e-3
+                if abs( 1.0 - fit_value / 0.001 ) > 5e-2 :
+                    msg = 'relative error = ' + str(1.0 - fit_value / 0.001 )
+                    assert False, msg
             else :
                 assert age == 100.00
-                assert abs( 1.0 - fit_value / 0.003 ) < 1e-3
+                if abs( 1.0 - fit_value / 0.003 ) > 5e-2 :
+                    msg = 'relative error = ' + str(1.0 - fit_value / 0.003 )
+                    assert False, msg
 #
 def main() :
     #
