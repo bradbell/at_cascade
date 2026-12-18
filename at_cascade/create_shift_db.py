@@ -343,13 +343,13 @@ def get_time_id_next_list(smooth_table, smooth_grid_table, time_table ) :
 # ----------------------------------------------------------------------------
 # For a log-scaled difference prior, dismod_at reads the mean as the difference
 # of log(value + eta), so the shifted mean must be computed in that space.
-def log_scaled_difference(fit_table, prior_row, pair, value_difference) :
+def shifted_difference_mean(fit_table, prior_row, pair) :
+    this_value, next_value = pair
     density_id   = prior_row['density_id']
     density_name = fit_table['density'][density_id]['density_name']
     if 'log' not in density_name :
-        return value_difference
+        return next_value - this_value
     eta = prior_row['eta']
-    this_value, next_value = pair
     this_value = max( - eta / 5.0 , this_value )
     next_value = max( - eta / 5.0 , next_value )
     return math.log(next_value + eta) - math.log(this_value + eta)
@@ -496,8 +496,8 @@ def add_shift_grid_row(
             fit_prior_row      = fit_table['prior'][fit_prior_id]
             shift_prior_row    = copy.copy( fit_prior_row )
             if dage_fit_var is not None :
-                mean = log_scaled_difference(
-                    fit_table, shift_prior_row, dage_pair, dage_fit_var
+                mean = shifted_difference_mean(
+                    fit_table, shift_prior_row, dage_pair
                 )
                 if shift_prior_row['lower'] != None :
                     if mean < shift_prior_row['lower']  :
@@ -523,8 +523,8 @@ def add_shift_grid_row(
             shift_prior_row       = copy.copy( fit_prior_row )
             shift_dtime_prior_id  = len( shift_table['prior'] )
             if dtime_fit_var is not None :
-                mean = log_scaled_difference(
-                    fit_table, shift_prior_row, dtime_pair, dtime_fit_var
+                mean = shifted_difference_mean(
+                    fit_table, shift_prior_row, dtime_pair
                 )
                 if shift_prior_row['lower'] != None :
                     if mean < shift_prior_row['lower']  :
