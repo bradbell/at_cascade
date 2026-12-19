@@ -197,6 +197,9 @@ are replaced using the corresponding values in the
 predict tables in the *fit_database*.
 If *no_ode_fit* is true (false),
 the standard deviations in the value priors are not replaced (are replaced).
+A standard deviation is replaced using the samples,
+in the predict tables in the *fit_database*,
+for the same grid point as the value prior.
 Note that if the value prior is uniform,
 the standard deviation is not used and the mean is only used to
 initialize the optimization.
@@ -431,16 +434,16 @@ def add_shift_grid_row(
                 fit_var = fit_fit_var[key]
                 if age_id_next[age_id] != None :
                     next_age_id = age_id_next[age_id]
-                    key = (integrand_id,
+                    next_key = (integrand_id,
                         shift_node_id, split_id, next_age_id, time_id
                     )
-                    age_value_pair = (fit_var, fit_fit_var[key])
+                    age_value_pair = (fit_var, fit_fit_var[next_key])
                 if time_id_next[time_id] != None :
                     next_time_id = time_id_next[time_id]
-                    key = (integrand_id,
+                    next_key = (integrand_id,
                         shift_node_id, split_id, age_id, next_time_id
                     )
-                    time_value_pair = (fit_var, fit_fit_var[key])
+                    time_value_pair = (fit_var, fit_fit_var[next_key])
                 #
                 # shift_prior_row['mean']
                 mean                     = fit_var
