@@ -16,13 +16,14 @@
 Release Notes for 2026
 ######################
 
-child_value_prior Branch
-************************
+Pull Request 39
+***************
 The standard deviation in the value prior for a child fit,
 at a rate grid point that has a next time point or a next age point,
 was computed using the parent's posterior samples for the next time point
 (for the next age point if there was no next time point).
-It should use the samples for the same grid point as the value prior.
+It should use the samples for the same grid point as the value prior; see
+`pull request 39 <https://github.com/bradbell/at_cascade/pull/39>`_ .
 This has been fixed.
 
 mm-dd
