@@ -2,7 +2,10 @@
 # SPDX-FileCopyrightText: University of Washington <https://www.washington.edu>
 # SPDX-FileContributor: 2021-26 Bradley M. Bell
 # ----------------------------------------------------------------------------
-# Test for bug in https://github.com/bradbell/at_cascade/pull/38
+# Test for bugs in
+#   https://github.com/bradbell/at_cascade/pull/38
+#   https://github.com/bradbell/at_cascade/issues/40
+#
 import os
 import sys
 import time
@@ -84,14 +87,12 @@ log_gauss_0_1,,,0.0,1.0,1e-7,log_gaussian
 '''
 #
 # parent_rate.csv
+# constrain iota at age 0 to 0.001 and still pass this test
 csv_file['parent_rate.csv'] = \
 '''rate_name,age,time,value_prior,dage_prior,dtime_prior,const_value
-iota,0.0,0.0,uniform_0_1,log_gauss_0_1,,
+iota,0.0,0.0,,log_gauss_0_1,,0.001
 iota,100.0,0.0,uniform_0_1,,,
 '''
-# TODO : https://github.com/bradbell/at_cascade/issues/40
-# should be able to constrain iota at age 0 to 0.001 and still pass this test
-# iota,0.0,0.0,,log_gauss_0_1,,0.001
 #
 # child_rate.csv
 csv_file['child_rate.csv'] = \

@@ -280,7 +280,6 @@ def add_index_to_name(table, name_col) :
 # (age_id_next_list, time_id_next_list, value_prior_id_dict) = get_next_info(
 #   smooth_table, smooth_grid_table, age_table, time_table
 # )
-#
 # Suppose that age_id is in the smooth_id smoothing and let:
 #     next_age_id = age_id_next_list[smooth_id][age_id}
 # If age_id is the last age id in this smoothing, next_age_id is None.
@@ -291,8 +290,15 @@ def add_index_to_name(table, name_col) :
 # If time_id is the last time id in this smoothing, next_time_id is None.
 # Otherwise next_time_id is the next time id in this smoothing.
 #
-# value_prior_id_dict[ (age_id, time_id) ] is the value prior id for this
-# age, time, and smoothing.
+# value_prior_id_next_age[smooth_id][ (age_id, time_id) ]
+# is the value prior id for this smoothing at the next age_id.
+# If the next age is not in this smoothing, or the correponding
+# const_value is is not null, this is None
+#
+# value_prior_id_next_time[smooth_id][ (age_id, time_id) ]
+# is the value prior id for this smoothing at the next time.
+# If the next time is not in this smoothing, or the correponding
+# const_value is is not null, this is None
 #
 def get_next_info(smooth_table, smooth_grid_table, age_table, time_table) :
     #
@@ -316,7 +322,7 @@ def get_next_info(smooth_table, smooth_grid_table, age_table, time_table) :
         #
         age_id_set[smooth_id].add(age_id)
         time_id_set[smooth_id].add(time_id)
-        value_prior_id_dict[ (age_id, time_id) ] = value_prior_id
+        value_prior_id_dict[smooth_id][ (age_id, time_id) ] = value_prior_id
     #
     # age_key, time_key
     age_key  = lambda age_id :  age_table[age_id]['age']
@@ -360,7 +366,41 @@ def get_next_info(smooth_table, smooth_grid_table, age_table, time_table) :
             time_id_dict[time_id] = next_time_id
         time_id_next_list.append( time_id_dict )
     #
-    return (age_id_next_list, time_id_next_list, value_prior_id_dict)
+    # value_prior_id_next_age, value_prior_id_next_time
+    value_prior_id_next_age  = dict()
+    value_prior_id_next_time = dict()
+    for row in smooth_grid_table :
+        #
+        smooth_id      = row['smooth_id']
+        age_id         = row['age_id']
+        time_id        = row['time_id']
+        pair           = (age_id, time_id)
+        n_age          = smooth_table[smooth_id]['n_age']
+        n_time         = smooth_table[smooth_id]['n_time']
+        age_id_next    = age_id_next_list[smooth_id][age_id]
+        time_id_next   = time_id_next_list[smooth_id][time_id]
+        #
+        if smooth_id not in value_prior_id_next_age :
+            value_prior_id_next_age[smooth_id] = dict()
+        if smooth_id not in value_prior_id_next_time :
+            value_prior_id_next_time[smooth_id] = dict()
+        #
+        if age_id_next == None :
+            value_prior_id_next_age[smooth_id][pair]  = None
+        else :
+            value_prior_id_next_age[smooth_id][pair]  = \
+                value_prior_id_dict[smooth_id][ (age_id_next, time_id) ]
+        #
+        if time_id_next == None :
+            value_prior_id_next_time[smooth_id][pair]  = None
+        else :
+            value_prior_id_next_time[smooth_id][pair]  = \
+                value_prior_id_dict[smooth_id][ (age_id, time_id_next) ]
+    #
+    return (
+        age_id_next_list, time_id_next_list,
+        value_prior_id_next_age, value_prior_id_next_time
+    )
 # ----------------------------------------------------------------------------
 # For a log-scaled difference prior, dismod_at reads the mean as the difference
 # of log(value + eta), so the shifted mean must be computed in that space.
@@ -395,6 +435,8 @@ def add_shift_grid_row(
     copy_row,
     age_id_next,
     time_id_next,
+    next_age_value_prior_id,
+    next_time_value_prior_id,
 ) :
     assert freeze in { 'prior', 'mean', 'no' }
     if freeze == 'prior' :
@@ -406,28 +448,40 @@ def add_shift_grid_row(
     # split_id
     split_id = shift_split_reference_id
     #
-    # fit_prior_id
+    # fit_prior_id, age_id, time_id, fit_var
     fit_prior_id    = fit_grid_row['value_prior_id']
+    age_id          = fit_grid_row['age_id']
+    time_id         = fit_grid_row['time_id']
+    key             = (integrand_id, shift_node_id, split_id, age_id, time_id)
+    fit_var         = fit_fit_var[key]
     #
     # shift_const_value, shift_value_prior_id, age_value_pair, time_value_pair
     shift_const_value     = fit_grid_row['const_value']
     shift_value_prior_id  = None
     age_value_pair        = None
     time_value_pair       = None
-    if shift_const_value is None :
+    if shift_const_value != None :
+        pair    = (age_id, time_id)
+        if next_age_value_prior_id[pair] != None :
+            next_age_id = age_id_next[age_id]
+            key = (integrand_id, shift_node_id, split_id, next_age_id, time_id)
+            age_value_pair = (fit_var, fit_fit_var[key])
+        if next_time_value_prior_id[pair] != None :
+            next_time_id = time_id_next[time_id]
+            key = (integrand_id, shift_node_id, split_id, next_age_id, time_id)
+            time_value_pair = (fit_var, fit_fit_var[key])
+    else :
         #
         # fit_prior_row
         fit_prior_row = fit_table['prior'][fit_prior_id]
         #
         # key
-        age_id    = fit_grid_row['age_id']
-        time_id   = fit_grid_row['time_id']
         key       = (integrand_id, shift_node_id, split_id, age_id, time_id)
         #
         # lower, upper
         if freeze == 'mean' :
-            lower = fit_fit_var[key]
-            upper = fit_fit_var[key]
+            lower = fit_var
+            upper = fit_var
         else :
             lower = fit_prior_row['lower']
             upper = fit_prior_row['upper']
@@ -448,8 +502,7 @@ def add_shift_grid_row(
             shift_prior_row = copy.copy( fit_prior_row )
             if not copy_row :
                 #
-                # fit_var, age_value_pair, time_value_pair
-                fit_var = fit_fit_var[key]
+                # age_value_pair, time_value_pair
                 if age_id_next[age_id] != None :
                     next_age_id = age_id_next[age_id]
                     key = (integrand_id,
@@ -685,9 +738,13 @@ def create_shift_db(
     fit_or_root.close()
     #
     # age_id_next_list, time_id_next_list
-    (age_id_next_list, time_id_next_list, value_prior_id_dict) = get_next_info(
-        fit_table['smooth'], 
-        fit_table['smooth_grid'], 
+    (   age_id_next_list,
+        time_id_next_list,
+        value_prior_id_next_age,
+        value_prior_id_next_time,
+    ) = get_next_info(
+        fit_table['smooth'],
+        fit_table['smooth_grid'],
         fit_table['age'],
         fit_table['time']
     )
@@ -948,6 +1005,8 @@ def create_shift_db(
                             copy_row,
                             age_id_next_list[fit_smooth_id],
                             time_id_next_list[fit_smooth_id],
+                            value_prior_id_next_age[fit_smooth_id],
+                            value_prior_id_next_time[fit_smooth_id],
                         )
 
         # --------------------------------------------------------------------
@@ -1023,6 +1082,8 @@ def create_shift_db(
                             copy_row,
                             age_id_next_list[fit_smooth_id],
                             time_id_next_list[fit_smooth_id],
+                            value_prior_id_next_age[fit_smooth_id],
+                            value_prior_id_next_time[fit_smooth_id],
                         )
             # ----------------------------------------------------------------
             # fit_smooth_id
