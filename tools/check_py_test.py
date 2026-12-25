@@ -114,6 +114,7 @@ def main() :
         print('The following commands run tests that were skiped:')
         for skip in skip_list :
             print('python3 ' + skip)
+        print()
     #
     # print test_all OK message
     end_check = time.time()

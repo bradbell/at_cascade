@@ -277,27 +277,68 @@ def add_index_to_name(table, name_col) :
         name = name[: -1]
     row[name_col] = name + '_' + str( len(table) )
 # ---------------------------------------------------------------------------
-def get_age_id_next_list(smooth_table, smooth_grid_table, age_table ) :
+# (age_id_next_list, time_id_next_list, value_prior_id_dict) = get_next_info(
+#   smooth_table, smooth_grid_table, age_table, time_table
+# )
+#
+# Suppose that age_id is in the smooth_id smoothing and let:
+#     next_age_id = age_id_next_list[smooth_id][age_id}
+# If age_id is the last age id in this smoothing, next_age_id is None.
+# Otherwise next_age_id is the next age id in this smoothing.
+#
+# Suppose that time_id is in the smooth_id smoothing and let:
+#     next_time_id = time_id_next_list[smooth_id][time_id}
+# If time_id is the last time id in this smoothing, next_time_id is None.
+# Otherwise next_time_id is the next time id in this smoothing.
+#
+# value_prior_id_dict[ (age_id, time_id) ] is the value prior id for this
+# age, time, and smoothing.
+#
+def get_next_info(smooth_table, smooth_grid_table, age_table, time_table) :
     #
-    # age_id_set
-    age_id_set  = dict()
+    # age_id_set, time_id_set
+    age_id_set          = dict()
+    time_id_set         = dict()
+    value_prior_id_dict = dict()
     for row in smooth_grid_table :
-        smooth_id = row['smooth_id']
-        age_id    = row['age_id']
-        time_id   = row['time_id']
+        #
+        smooth_id      = row['smooth_id']
+        age_id         = row['age_id']
+        time_id        = row['time_id']
+        value_prior_id = row['value_prior_id']
+        #
         if smooth_id not in age_id_set :
             age_id_set[smooth_id]  = set()
+        if smooth_id not in time_id_set :
+            time_id_set[smooth_id]  = set()
+        if smooth_id not in value_prior_id_dict :
+            value_prior_id_dict[smooth_id] = dict()
+        #
         age_id_set[smooth_id].add(age_id)
+        time_id_set[smooth_id].add(time_id)
+        value_prior_id_dict[ (age_id, time_id) ] = value_prior_id
     #
-    # age_id_key, time_id_key
-    age_id_key  = lambda age_id :  age_table[age_id]['age']
+    # age_key, time_key
+    age_key  = lambda age_id :  age_table[age_id]['age']
+    time_key = lambda time_id : time_table[time_id]['time']
     #
-    # age_id_next_list
+    # age_id_next_list, time_id_next_list
     age_id_next_list  = list()
+    time_id_next_list = list()
     for smooth_id in range( len(smooth_table) ) :
-        n_age        = smooth_table[smooth_id]['n_age']
-        age_id_list  = sorted(age_id_set[smooth_id], key = age_id_key )
+        #
+        # n_age, n_time
+        n_age   = smooth_table[smooth_id]['n_age']
+        n_time  = smooth_table[smooth_id]['n_time']
+        #
+        # age_id_list, time_id_list
+        age_id_list  = sorted(age_id_set[smooth_id],  key = age_key )
+        time_id_list = sorted(time_id_set[smooth_id], key = time_key )
+        #
         assert n_age == len(age_id_list)
+        assert n_time == len(time_id_list)
+        #
+        # age_id_next_list
         age_id_dict  = dict()
         for i in range(n_age) :
             age_id  = age_id_list[i]
@@ -307,29 +348,8 @@ def get_age_id_next_list(smooth_table, smooth_grid_table, age_table ) :
                 next_age_id = None
             age_id_dict[age_id] = next_age_id
         age_id_next_list.append( age_id_dict )
-    return age_id_next_list
-# ---------------------------------------------------------------------------
-def get_time_id_next_list(smooth_table, smooth_grid_table, time_table ) :
-    #
-    # time_id_set
-    time_id_set  = dict()
-    for row in smooth_grid_table :
-        smooth_id = row['smooth_id']
-        time_id    = row['time_id']
-        time_id   = row['time_id']
-        if smooth_id not in time_id_set :
-            time_id_set[smooth_id]  = set()
-        time_id_set[smooth_id].add(time_id)
-    #
-    # time_id_key, time_id_key
-    time_id_key  = lambda time_id :  time_table[time_id]['time']
-    #
-    # time_id_next_list
-    time_id_next_list  = list()
-    for smooth_id in range( len(smooth_table) ) :
-        n_time        = smooth_table[smooth_id]['n_time']
-        time_id_list  = sorted(time_id_set[smooth_id], key = time_id_key )
-        assert n_time == len(time_id_list)
+        #
+        # time_id_next_list
         time_id_dict  = dict()
         for i in range(n_time) :
             time_id  = time_id_list[i]
@@ -339,7 +359,8 @@ def get_time_id_next_list(smooth_table, smooth_grid_table, time_table ) :
                 next_time_id = None
             time_id_dict[time_id] = next_time_id
         time_id_next_list.append( time_id_dict )
-    return time_id_next_list
+    #
+    return (age_id_next_list, time_id_next_list, value_prior_id_dict)
 # ----------------------------------------------------------------------------
 # For a log-scaled difference prior, dismod_at reads the mean as the difference
 # of log(value + eta), so the shifted mean must be computed in that space.
@@ -663,14 +684,12 @@ def create_shift_db(
             fit_table[name] = fit_or_root.get_table(name)
     fit_or_root.close()
     #
-    # age_id_next_list
-    age_id_next_list = get_age_id_next_list(
-        fit_table['smooth'], fit_table['smooth_grid'], fit_table['age']
-    )
-    #
-    # time_id_next_list
-    time_id_next_list = get_time_id_next_list(
-        fit_table['smooth'], fit_table['smooth_grid'], fit_table['time']
+    # age_id_next_list, time_id_next_list
+    (age_id_next_list, time_id_next_list, value_prior_id_dict) = get_next_info(
+        fit_table['smooth'], 
+        fit_table['smooth_grid'], 
+        fit_table['age'],
+        fit_table['time']
     )
     #
     # name_rate2integrand
