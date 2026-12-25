@@ -89,6 +89,9 @@ csv_file['parent_rate.csv'] = \
 iota,0.0,0.0,uniform_0_1,log_gauss_0_1,,
 iota,100.0,0.0,uniform_0_1,,,
 '''
+# TODO : https://github.com/bradbell/at_cascade/issues/40
+# should be able to constrain iota at age 0 to 0.001 and still pass this test
+# iota,0.0,0.0,,log_gauss_0_1,,0.001
 #
 # child_rate.csv
 csv_file['child_rate.csv'] = \

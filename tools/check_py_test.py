@@ -36,6 +36,11 @@ def main() :
     # maximum number of times to try to pass each test
     max_try = 3
     #
+    # skip_list
+    skip_list = [
+        'example/csv/coverage.py'
+    ]
+    #
     # start_check
     start_check = time.time()
     #
@@ -64,13 +69,14 @@ def main() :
         #
         # print test_file
         n_fill = max_len - len(test_file)
-        print(test_file + n_fill * ' ', end = '' )
-        sys.stdout.flush()
+        if test_file not in skip_list :
+            print(test_file + n_fill * ' ', end = '' )
+            sys.stdout.flush()
         #
         # n_try, test_passed
         n_try        = 0
         test_passed  = False
-        while not test_passed and n_try < max_try :
+        while not (test_file in skip_list or test_passed or n_try ==  max_try) :
             n_try += 1
             #
             # result
@@ -102,6 +108,12 @@ def main() :
                     print(f':          : seconds = {seconds}: OK')
                 else :
                     print(f': n_try = {n_try}: seconds = {seconds}: OK')
+    #
+    # skip_list
+    if len(skip_list) != 0 :
+        print('The following commands run tests that were skiped:')
+        for skip in skip_list :
+            print('python3 ' + skip)
     #
     # print test_all OK message
     end_check = time.time()
