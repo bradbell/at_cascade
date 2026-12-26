@@ -21,8 +21,8 @@ mm-dd
 
 12-25
 =====
-If a parent fit had a rate that at an (age, time) point was constrained to
-a specific value, the dage and dtime priors for the child fit
+If a parent fit had a rate with at an (age, time) point that was constrained to
+a specific value, the mean of the dage and dtime priors for the child fit
 were not set to the difference for the parent fit.
 This was a mistake when the rate at the next age or time point
 was not constrained to a specific value; see
