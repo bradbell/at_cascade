@@ -28,6 +28,9 @@ csv_file['option_fit.csv'] = \
 '''name,value
 root_node_name,n0
 ode_method,trapezoidal
+no_ode_fit,false
+refit_split,false
+tolerance_fixed,1e-11
 '''
 #
 # option_predict.csv
@@ -87,7 +90,9 @@ log_gauss_0_1,,,0.0,1.0,1e-7,log_gaussian
 '''
 #
 # parent_rate.csv
-# constrain iota at age 0 to 0.001 and still pass this test
+# Constrain iota at age 0 to 0.001.
+# This tests that the mean of the n1, n2, dage and dtime priors correspond
+# to the difference in the n0 fit even when age 0 is constrained.
 csv_file['parent_rate.csv'] = \
 '''rate_name,age,time,value_prior,dage_prior,dtime_prior,const_value
 iota,0.0,0.0,,log_gauss_0_1,,0.001
@@ -105,19 +110,19 @@ csv_file['mulcov.csv'] = \
 '''
 #
 # data_in.csv
-# For all n0, iota measured value is 0.001 at age 0 an 0.003 at age 100
-# For n1, n2, iota measured value is 0.001 at age 0 (no measurement at age 100)
+# For all n0, iota measured value 0.003 at age 100
+# For n1, n2, iota measured value is 0.001 at age 0
+#             (need this data so get fits for n1, n2)
 header  = 'data_id,integrand_name,node_name,sex,age_lower,age_upper,'
 header += 'time_lower,time_upper,meas_value,meas_std,hold_out,'
 header += 'density_name,eta,nu'
 csv_file['data_in.csv'] = header + \
 '''
-0,Sincidence,n0,both,0,0,2000,2000,0.001,1e-4,0,gaussian,,
-1,Sincidence,n0,both,100,100,2000,2000,0.003,1e-4,0,gaussian,,
-2,Sincidence,n1,female,0,0,2000,2000,0.001,1e-4,0,gaussian,,
-3,Sincidence,n1,male,0,0,2000,2000,0.001,1e-4,0,gaussian,,
-4,Sincidence,n2,female,0,0,2000,2000,0.001,1e-4,0,gaussian,,
-5,Sincidence,n2,male,0,0,2000,2000,0.001,1e-4,0,gaussian,,
+0,Sincidence,n0,both,100,100,2000,2000,0.003,1e-5,0,gaussian,,
+1,Sincidence,n1,female,0,0,2000,2000,0.001,1e-0,0,gaussian,,
+2,Sincidence,n1,male,0,0,2000,2000,0.001,1e-0,0,gaussian,,
+3,Sincidence,n2,female,0,0,2000,2000,0.001,1e-0,0,gaussian,,
+4,Sincidence,n2,male,0,0,2000,2000,0.001,1e-0,0,gaussian,,
 '''
 #
 #
