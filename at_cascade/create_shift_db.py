@@ -460,16 +460,27 @@ def add_shift_grid_row(
     shift_value_prior_id  = None
     age_value_pair        = None
     time_value_pair       = None
-    if shift_const_value != None :
-        pair    = (age_id, time_id)
+    #
+    # const_pair
+    # value pairs for a dage or dtime prior that starts at a constant grid
+    # point and ends at one that has a value prior.
+    def const_pair() :
+        age_pair  = None
+        time_pair = None
+        pair      = (age_id, time_id)
         if next_age_value_prior_id[pair] != None :
             next_age_id = age_id_next[age_id]
             key = (integrand_id, shift_node_id, split_id, next_age_id, time_id)
-            age_value_pair = (fit_var, fit_fit_var[key])
+            age_pair = (fit_var, fit_fit_var[key])
         if next_time_value_prior_id[pair] != None :
             next_time_id = time_id_next[time_id]
-            key = (integrand_id, shift_node_id, split_id, next_age_id, time_id)
-            time_value_pair = (fit_var, fit_fit_var[key])
+            key = (integrand_id, shift_node_id, split_id, age_id, next_time_id)
+            time_pair = (fit_var, fit_fit_var[key])
+        return (age_pair, time_pair)
+    #
+    if shift_const_value != None :
+        if not copy_row :
+            (age_value_pair, time_value_pair) = const_pair()
     else :
         #
         # fit_prior_row
@@ -494,6 +505,8 @@ def add_shift_grid_row(
         if lower == upper :
             shift_const_value  = lower
             assert shift_value_prior_id is None
+            if freeze == 'no' and not copy_row :
+                (age_value_pair, time_value_pair) = const_pair()
         else :
             assert shift_const_value is None
             #
