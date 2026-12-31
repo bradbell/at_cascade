@@ -461,10 +461,11 @@ def add_shift_grid_row(
     age_value_pair        = None
     time_value_pair       = None
     #
-    # const_pair
-    # value pairs for a dage or dtime prior that starts at a constant grid
-    # point and ends at one that has a value prior.
-    def const_pair() :
+    # fit_value_pairs()
+    # The age and time fit value pairs corresponding to (age_id, time_id).
+    # These are used to determine the dage or dtime prior mean when the
+    # value prior at (age_id, time_id) contrains to a specific value.
+    def fit_value_pairs() :
         age_pair  = None
         time_pair = None
         pair      = (age_id, time_id)
@@ -480,7 +481,7 @@ def add_shift_grid_row(
     #
     if shift_const_value != None :
         if not copy_row :
-            (age_value_pair, time_value_pair) = const_pair()
+            (age_value_pair, time_value_pair) = fit_value_pairs()
     else :
         #
         # fit_prior_row
@@ -506,7 +507,7 @@ def add_shift_grid_row(
             shift_const_value  = lower
             assert shift_value_prior_id is None
             if freeze == 'no' and not copy_row :
-                (age_value_pair, time_value_pair) = const_pair()
+                (age_value_pair, time_value_pair) = fit_value_pairs()
         else :
             assert shift_const_value is None
             #
